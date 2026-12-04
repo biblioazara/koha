@@ -8,7 +8,10 @@
   muestre el mismo término e ícono que la ficha
   (OPACXSLTDetailsDisplay): el texto del 942 $c, repetible.
 
-  Además, no muestra "Recursos en línea:" (856).
+  Además:
+  - 264 con el mismo formato y rótulo que la ficha
+    ("Fecha:" para AR-BaFAA, "Publicación:" para el resto).
+  - No muestra "Recursos en línea:" (856).
 
   Todo lo demás (autores, disponibilidad, etc.) sale igual que
   con la opción "default", y se actualiza solo con Koha.
@@ -57,6 +60,43 @@
        para ningún registro (sigue visible en la ficha) -->
   <xsl:template mode="azara"
     match="*[contains(concat(' ', normalize-space(@class), ' '), ' online_resources ')]"/>
+
+  <!-- 264: mismo formato y rótulo que la ficha.
+       Koha genera un bloque rda264 por cada 264; se reemplazan
+       todos por uno solo, en el lugar del primero.
+       Rótulo: "Fecha:" si el 003 es AR-BaFAA, si no "Publicación:" -->
+  <xsl:template mode="azara"
+    match="*[contains(concat(' ', normalize-space(@class), ' '), ' rda264 ')]">
+    <xsl:param name="rec"/>
+    <xsl:if test="not(preceding-sibling::*[contains(concat(' ', normalize-space(@class), ' '), ' rda264 ')])">
+      <span class="results_summary rda264 publication">
+        <span class="label">
+          <xsl:choose>
+            <xsl:when test="normalize-space($rec/marc:controlfield[@tag='003'])='AR-BaFAA'">Fecha: </xsl:when>
+            <xsl:otherwise>Publicación: </xsl:otherwise>
+          </xsl:choose>
+        </span>
+        <xsl:for-each select="$rec/marc:datafield[@tag='264']">
+          <xsl:if test="marc:subfield[@code='a']">
+            <xsl:value-of select="marc:subfield[@code='a']"/>
+          </xsl:if>
+          <xsl:if test="marc:subfield[@code='b']">
+            <xsl:if test="marc:subfield[@code='a']">
+              <xsl:text> : </xsl:text>
+            </xsl:if>
+            <xsl:value-of select="marc:subfield[@code='b']"/>
+          </xsl:if>
+          <xsl:if test="marc:subfield[@code='c']">
+            <xsl:if test="marc:subfield[@code='a'] or marc:subfield[@code='b']">
+              <xsl:text>, </xsl:text>
+            </xsl:if>
+            <xsl:value-of select="marc:subfield[@code='c']"/>
+          </xsl:if>
+          <xsl:if test="position() != last()"> ; </xsl:if>
+        </xsl:for-each>
+      </span>
+    </xsl:if>
+  </xsl:template>
 
   <!-- "Tipo de material:" con el criterio de la ficha (942 $c) -->
   <xsl:template mode="azara"
