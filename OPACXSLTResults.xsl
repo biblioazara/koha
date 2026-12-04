@@ -8,6 +8,8 @@
   muestre el mismo término e ícono que la ficha
   (OPACXSLTDetailsDisplay): el texto del 942 $c, repetible.
 
+  Además, no muestra "Recursos en línea:" (856).
+
   Todo lo demás (autores, disponibilidad, etc.) sale igual que
   con la opción "default", y se actualiza solo con Koha.
 
@@ -50,6 +52,11 @@
       </xsl:apply-templates>
     </xsl:copy>
   </xsl:template>
+
+  <!-- "Recursos en línea:" (856): no se muestra en resultados,
+       para ningún registro (sigue visible en la ficha) -->
+  <xsl:template mode="azara"
+    match="*[contains(concat(' ', normalize-space(@class), ' '), ' online_resources ')]"/>
 
   <!-- "Tipo de material:" con el criterio de la ficha (942 $c) -->
   <xsl:template mode="azara"
