@@ -8,6 +8,9 @@
 
 <xsl:template match="marc:record">
 
+<!-- Registro con LDR/06 = "p" (en XPath la posición 7, base 1) -->
+<xsl:variable name="ldr06isP" select="substring(marc:leader,7,1)='p'"/>
+
 <div class="record">
 
   <!-- ========================= -->
@@ -47,14 +50,19 @@
       <!-- Texto limpio -->
       <xsl:variable name="materialTypeText" select="normalize-space(.)"/>
 
-      <!-- Código famfamfam -->
+      <!-- Código famfamfam (íconos en /opac-tmpl/lib/famfamfam/) -->
       <xsl:variable name="materialTypeIcon">
         <xsl:choose>
           <xsl:when test="$materialTypeText='Libros, folletos y hojas impresas'">BK</xsl:when>
           <xsl:when test="$materialTypeText='Publicaciones seriadas'">SE</xsl:when>
+          <xsl:when test="$materialTypeText='Materiales mixtos'">MM</xsl:when>
+          <xsl:when test="$materialTypeText='Recursos electrónicos'">CF</xsl:when>
           <xsl:when test="$materialTypeText='Material cartográfico'">MP</xsl:when>
-          <xsl:when test="$materialTypeText='Grabaciones sonoras'">MU</xsl:when>
           <xsl:when test="$materialTypeText='Películas y videograbaciones'">VM</xsl:when>
+          <xsl:when test="$materialTypeText='Material iconográfico'">GR</xsl:when>
+          <xsl:when test="$materialTypeText='Objetos tridimensionales y realia'">OB</xsl:when>
+          <xsl:when test="$materialTypeText='Grabaciones sonoras'">MU</xsl:when>
+          <!-- Correspondencias anteriores que se conservan -->
           <xsl:when test="$materialTypeText='Soportes de computadora'">CF</xsl:when>
           <xsl:when test="$materialTypeText='Material de archivo'">MX</xsl:when>
           <xsl:otherwise>BK</xsl:otherwise>
@@ -88,7 +96,7 @@
                       <xsl:text>https://biblioteca.fundacionazara.org.ar/cgi-bin/koha/opac-retrieve-file.pl?id=c863c6bbd303ec29f1cac88fb583b596</xsl:text>
                     </xsl:when>
                     <xsl:otherwise>
-                      <xsl:value-of select="concat('/opac-tmpl/lib/famfamfam/',$materialTypeIcon,'.png')"/>
+                      <xsl:value-of select="concat('https://biblioteca.fundacionazara.org.ar/opac-tmpl/lib/famfamfam/',$materialTypeIcon,'.png')"/>
                     </xsl:otherwise>
                   </xsl:choose>
                 </xsl:attribute>
@@ -103,6 +111,7 @@
 
               <span style="vertical-align:middle;">
                 <xsl:value-of select="$materialTypeText"/>
+                <xsl:if test="$ldr06isP"><xsl:text> (A)</xsl:text></xsl:if>
               </span>
 
             </span>
@@ -132,7 +141,7 @@
                     <xsl:text>https://kohaescolar.wordpress.com/wp-content/uploads/2026/02/tesis16x16.png</xsl:text>
                   </xsl:when>
                   <xsl:otherwise>
-                    <xsl:value-of select="concat('/opac-tmpl/lib/famfamfam/',$materialTypeIcon,'.png')"/>
+                    <xsl:value-of select="concat('https://biblioteca.fundacionazara.org.ar/opac-tmpl/lib/famfamfam/',$materialTypeIcon,'.png')"/>
                   </xsl:otherwise>
                 </xsl:choose>
               </xsl:attribute>
@@ -147,6 +156,7 @@
 
             <span style="vertical-align:middle;">
               <xsl:value-of select="$materialTypeText"/>
+              <xsl:if test="$ldr06isP"><xsl:text> (A)</xsl:text></xsl:if>
             </span>
 
           </span>
@@ -388,38 +398,6 @@
           <xsl:text> </xsl:text>
           <xsl:value-of select="marc:subfield[@code='f']"/>
         </xsl:if>
-      </xsl:for-each>
-    </span>
-  </xsl:if>
-
-  <!-- ========================= -->
-  <!-- 490 - MENCIÓN DE SERIE -->
-  <!-- Formato ISBD: Título de la serie, ISSN ; numeración -->
-  <!-- Varias ocurrencias separadas por " | " -->
-  <!-- ========================= -->
-  <xsl:if test="marc:datafield[@tag='490']/marc:subfield[@code='a']">
-    <span class="results_summary series">
-      <span class="label">Serie: </span>
-      <xsl:for-each select="marc:datafield[@tag='490'][marc:subfield[@code='a']]">
-
-        <xsl:for-each select="marc:subfield[@code='a']">
-          <xsl:value-of select="."/>
-          <xsl:if test="position() != last()"><xsl:text>. </xsl:text></xsl:if>
-        </xsl:for-each>
-
-        <!-- $x ISSN de la serie -->
-        <xsl:if test="marc:subfield[@code='x']">
-          <xsl:text>, ISSN </xsl:text>
-          <xsl:value-of select="marc:subfield[@code='x'][1]"/>
-        </xsl:if>
-
-        <!-- $v numeración -->
-        <xsl:if test="marc:subfield[@code='v']">
-          <xsl:text> ; </xsl:text>
-          <xsl:value-of select="marc:subfield[@code='v'][1]"/>
-        </xsl:if>
-
-        <xsl:if test="position() != last()"><xsl:text> | </xsl:text></xsl:if>
       </xsl:for-each>
     </span>
   </xsl:if>
