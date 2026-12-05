@@ -112,7 +112,6 @@
             </xsl:if>
             <xsl:call-template name="azara-tipo">
               <xsl:with-param name="texto" select="normalize-space(.)"/>
-              <xsl:with-param name="primera" select="position()=1"/>
             </xsl:call-template>
           </xsl:for-each>
         </span>
@@ -124,43 +123,40 @@
     </xsl:choose>
   </xsl:template>
 
-  <!-- Ícono + término: mismas reglas que OPACXSLT.xsl (ficha) -->
+  <!-- Ícono + término: mismas reglas que OPACXSLTDetail_Azara.xsl (ficha) -->
   <xsl:template name="azara-tipo">
     <xsl:param name="texto"/>
-    <xsl:param name="primera"/>
 
+    <!-- Clave de comparación: el texto sin un " (A)" final, si lo trae -->
+    <xsl:variable name="clave" select="normalize-space(substring-before(concat($texto,' (A)'),' (A)'))"/>
+
+    <!-- Código famfamfam (íconos en /opac-tmpl/lib/famfamfam/) -->
     <xsl:variable name="icono">
       <xsl:choose>
-        <xsl:when test="$texto='Libros, folletos y hojas impresas'">BK</xsl:when>
-        <xsl:when test="$texto='Publicaciones seriadas'">SE</xsl:when>
-        <xsl:when test="$texto='Material cartográfico'">MP</xsl:when>
-        <xsl:when test="$texto='Grabaciones sonoras'">MU</xsl:when>
-        <xsl:when test="$texto='Películas y videograbaciones'">VM</xsl:when>
-        <xsl:when test="$texto='Soportes de computadora'">CF</xsl:when>
-        <xsl:when test="$texto='Material de archivo'">MX</xsl:when>
+        <xsl:when test="$clave='Libros, folletos y hojas impresas'">BK</xsl:when>
+        <xsl:when test="$clave='Publicaciones seriadas'">SE</xsl:when>
+        <xsl:when test="$clave='Materiales mixtos'">MM</xsl:when>
+        <xsl:when test="$clave='Recursos electrónicos'">CF</xsl:when>
+        <xsl:when test="$clave='Material cartográfico'">MP</xsl:when>
+        <xsl:when test="$clave='Películas y videograbaciones'">VM</xsl:when>
+        <xsl:when test="$clave='Material iconográfico'">GR</xsl:when>
+        <xsl:when test="$clave='Objetos tridimensionales y realia'">OB</xsl:when>
+        <xsl:when test="$clave='Grabaciones sonoras'">MU</xsl:when>
         <xsl:otherwise>BK</xsl:otherwise>
       </xsl:choose>
     </xsl:variable>
 
-    <img class="materialtype" alt="{$texto}">
-      <xsl:attribute name="src">
-        <xsl:choose>
-          <!-- Primer 942 $c -->
-          <xsl:when test="$primera and $texto='Biblioteca'">https://biblioteca.fundacionazara.org.ar/cgi-bin/koha/opac-retrieve-file.pl?id=c14ccd37e1f67794cd636ded67a1f5fb</xsl:when>
-          <xsl:when test="$primera and $texto='Manuscritos'">https://biblioteca.fundacionazara.org.ar/cgi-bin/koha/opac-retrieve-file.pl?id=50c9f122b32c54e4e3aff5041b066a4c</xsl:when>
-          <xsl:when test="$primera and $texto='Referencia'">https://biblioteca.fundacionazara.org.ar/cgi-bin/koha/opac-retrieve-file.pl?id=db878c4a2552dcfc07fad37b054255bc</xsl:when>
-          <xsl:when test="$primera and $texto='Tesis inéditas'">https://biblioteca.fundacionazara.org.ar/cgi-bin/koha/opac-retrieve-file.pl?id=c863c6bbd303ec29f1cac88fb583b596</xsl:when>
-          <!-- 942 $c siguientes -->
-          <xsl:when test="not($primera) and $texto='Biblioteca'">https://kohaescolar.wordpress.com/wp-content/uploads/2026/02/library16x16.png</xsl:when>
-          <xsl:when test="not($primera) and $texto='Manuscritos'">https://kohaescolar.wordpress.com/wp-content/uploads/2026/02/manuscrito16x16.png</xsl:when>
-          <xsl:when test="not($primera) and $texto='Referencia'">https://kohaescolar.wordpress.com/wp-content/uploads/2026/02/reference16x16.png</xsl:when>
-          <xsl:when test="not($primera) and $texto='Tesis inéditas'">https://kohaescolar.wordpress.com/wp-content/uploads/2026/02/tesis16x16.png</xsl:when>
-          <xsl:otherwise>
-            <xsl:value-of select="concat('/opac-tmpl/lib/famfamfam/', $icono, '.png')"/>
-          </xsl:otherwise>
-        </xsl:choose>
-      </xsl:attribute>
-    </img>
+    <!-- URL final del ícono: imagen propia (Herramientas > Cargar) o ícono famfamfam -->
+    <xsl:variable name="src">
+      <xsl:choose>
+        <xsl:when test="$clave='Manuscritos [no epistolares]'">https://biblioteca.fundacionazara.org.ar/cgi-bin/koha/opac-retrieve-file.pl?id=8809bba06a8514c73f8cbd8a121b2faf</xsl:when>
+        <xsl:otherwise>
+          <xsl:value-of select="concat('https://biblioteca.fundacionazara.org.ar/opac-tmpl/lib/famfamfam/', $icono, '.png')"/>
+        </xsl:otherwise>
+      </xsl:choose>
+    </xsl:variable>
+
+    <img class="materialtype" alt="{$texto}" src="{$src}"/>
     <xsl:text> </xsl:text>
     <xsl:value-of select="$texto"/>
   </xsl:template>
