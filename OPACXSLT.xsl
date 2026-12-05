@@ -50,21 +50,22 @@
       <!-- Texto limpio -->
       <xsl:variable name="materialTypeText" select="normalize-space(.)"/>
 
+      <!-- Clave de comparación: el mismo texto sin un " (A)" final, si lo trae.
+           Solo se usa para elegir el ícono; lo que se muestra sigue siendo materialTypeText. -->
+      <xsl:variable name="materialTypeKey" select="normalize-space(substring-before(concat($materialTypeText,' (A)'),' (A)'))"/>
+
       <!-- Código famfamfam (íconos en /opac-tmpl/lib/famfamfam/) -->
       <xsl:variable name="materialTypeIcon">
         <xsl:choose>
-          <xsl:when test="$materialTypeText='Libros, folletos y hojas impresas'">BK</xsl:when>
-          <xsl:when test="$materialTypeText='Publicaciones seriadas'">SE</xsl:when>
-          <xsl:when test="$materialTypeText='Materiales mixtos'">MM</xsl:when>
-          <xsl:when test="$materialTypeText='Recursos electrónicos'">CF</xsl:when>
-          <xsl:when test="$materialTypeText='Material cartográfico'">MP</xsl:when>
-          <xsl:when test="$materialTypeText='Películas y videograbaciones'">VM</xsl:when>
-          <xsl:when test="$materialTypeText='Material iconográfico'">GR</xsl:when>
-          <xsl:when test="$materialTypeText='Objetos tridimensionales y realia'">OB</xsl:when>
-          <xsl:when test="$materialTypeText='Grabaciones sonoras'">MU</xsl:when>
-          <!-- Correspondencias anteriores que se conservan -->
-          <xsl:when test="$materialTypeText='Soportes de computadora'">CF</xsl:when>
-          <xsl:when test="$materialTypeText='Material de archivo'">MX</xsl:when>
+          <xsl:when test="$materialTypeKey='Libros, folletos y hojas impresas'">BK</xsl:when>
+          <xsl:when test="$materialTypeKey='Publicaciones seriadas'">SE</xsl:when>
+          <xsl:when test="$materialTypeKey='Materiales mixtos'">MM</xsl:when>
+          <xsl:when test="$materialTypeKey='Recursos electrónicos'">CF</xsl:when>
+          <xsl:when test="$materialTypeKey='Material cartográfico'">MP</xsl:when>
+          <xsl:when test="$materialTypeKey='Películas y videograbaciones'">VM</xsl:when>
+          <xsl:when test="$materialTypeKey='Material iconográfico'">GR</xsl:when>
+          <xsl:when test="$materialTypeKey='Objetos tridimensionales y realia'">OB</xsl:when>
+          <xsl:when test="$materialTypeKey='Grabaciones sonoras'">MU</xsl:when>
           <xsl:otherwise>BK</xsl:otherwise>
         </xsl:choose>
       </xsl:variable>
@@ -83,16 +84,16 @@
               <img>
                 <xsl:attribute name="src">
                   <xsl:choose>
-                    <xsl:when test="$materialTypeText='Biblioteca'">
+                    <xsl:when test="$materialTypeKey='Biblioteca'">
                       <xsl:text>https://biblioteca.fundacionazara.org.ar/cgi-bin/koha/opac-retrieve-file.pl?id=c14ccd37e1f67794cd636ded67a1f5fb</xsl:text>
                     </xsl:when>
-                    <xsl:when test="$materialTypeText='Manuscritos'">
+                    <xsl:when test="$materialTypeKey='Manuscritos'">
                       <xsl:text>https://biblioteca.fundacionazara.org.ar/cgi-bin/koha/opac-retrieve-file.pl?id=50c9f122b32c54e4e3aff5041b066a4c</xsl:text>
                     </xsl:when>
-                    <xsl:when test="$materialTypeText='Referencia'">
+                    <xsl:when test="$materialTypeKey='Referencia'">
                       <xsl:text>https://biblioteca.fundacionazara.org.ar/cgi-bin/koha/opac-retrieve-file.pl?id=db878c4a2552dcfc07fad37b054255bc</xsl:text>
                     </xsl:when>
-                    <xsl:when test="$materialTypeText='Tesis inéditas'">
+                    <xsl:when test="$materialTypeKey='Tesis inéditas'">
                       <xsl:text>https://biblioteca.fundacionazara.org.ar/cgi-bin/koha/opac-retrieve-file.pl?id=c863c6bbd303ec29f1cac88fb583b596</xsl:text>
                     </xsl:when>
                     <xsl:otherwise>
@@ -128,16 +129,16 @@
             <img>
               <xsl:attribute name="src">
                 <xsl:choose>
-                  <xsl:when test="$materialTypeText='Biblioteca'">
+                  <xsl:when test="$materialTypeKey='Biblioteca'">
                     <xsl:text>https://kohaescolar.wordpress.com/wp-content/uploads/2026/02/library16x16.png</xsl:text>
                   </xsl:when>
-                  <xsl:when test="$materialTypeText='Manuscritos'">
+                  <xsl:when test="$materialTypeKey='Manuscritos'">
                     <xsl:text>https://kohaescolar.wordpress.com/wp-content/uploads/2026/02/manuscrito16x16.png</xsl:text>
                   </xsl:when>
-                  <xsl:when test="$materialTypeText='Referencia'">
+                  <xsl:when test="$materialTypeKey='Referencia'">
                     <xsl:text>https://kohaescolar.wordpress.com/wp-content/uploads/2026/02/reference16x16.png</xsl:text>
                   </xsl:when>
-                  <xsl:when test="$materialTypeText='Tesis inéditas'">
+                  <xsl:when test="$materialTypeKey='Tesis inéditas'">
                     <xsl:text>https://kohaescolar.wordpress.com/wp-content/uploads/2026/02/tesis16x16.png</xsl:text>
                   </xsl:when>
                   <xsl:otherwise>
