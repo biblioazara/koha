@@ -149,7 +149,7 @@
     <!-- URL final del ícono: imagen propia (Herramientas > Cargar) o ícono famfamfam -->
     <xsl:variable name="src">
       <xsl:choose>
-        <xsl:when test="$clave='Manuscritos [no epistolares]'">https://biblioteca.fundacionazara.org.ar/cgi-bin/koha/opac-retrieve-file.pl?id=8809bba06a8514c73f8cbd8a121b2faf</xsl:when>
+        <xsl:when test="$clave='Manuscritos [no epistolares]'">https://biblioteca.fundacionazara.org.ar/cgi-bin/koha/opac-retrieve-file.pl?id=8781469057e9f963378662a56b4af682</xsl:when>
         <xsl:otherwise>
           <xsl:value-of select="concat('https://biblioteca.fundacionazara.org.ar/opac-tmpl/lib/famfamfam/', $icono, '.png')"/>
         </xsl:otherwise>
